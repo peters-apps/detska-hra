@@ -278,6 +278,29 @@
     if (actx.state === 'suspended') actx.resume();
     return actx;
   }
+  // Odemčení zvuku při prvním dotyku (iOS PWA z plochy vyžaduje gesto uživatele)
+  function unlockAudio() {
+    var a = audio();
+    if (!a) return;
+    a.resume();
+    var b = a.createBuffer(1, 1, 22050), src = a.createBufferSource();
+    src.buffer = b; src.connect(a.destination); src.start(0);
+  }
+  function onFirstTouch() {
+    unlockAudio();
+    if (actx && actx.state === 'running') {
+      document.removeEventListener('touchstart', onFirstTouch, { capture: true });
+      document.removeEventListener('pointerdown', onFirstTouch, { capture: true });
+    }
+  }
+  document.addEventListener('touchstart', onFirstTouch, { capture: true });
+  document.addEventListener('pointerdown', onFirstTouch, { capture: true });
+  // Po probuzení iPadu / návratu do popředí znovu probudit AudioContext
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && actx && actx.state !== 'running') {
+      actx.resume();
+    }
+  });
   function tone(freq, start, dur, vol, type) {
     var a = actx; if (!a) return;
     var o = a.createOscillator(), g = a.createGain();
