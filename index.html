@@ -77,6 +77,25 @@
     filter: drop-shadow(0 6px 6px rgba(0,0,0,.3));
   }
   #confetti { position: absolute; inset: 0; pointer-events: none; z-index: 50; }
+
+  /* startovací tlačítko (odemyká zvuk na iOS) */
+  #startBtn {
+    position: fixed; left: 50%; top: 50%; z-index: 100;
+    width: min(40vmin, 220px); height: min(40vmin, 220px);
+    margin: calc(min(40vmin, 220px) / -2) 0 0 calc(min(40vmin, 220px) / -2);
+    border: none; border-radius: 50%; padding: 0; cursor: pointer;
+    background: radial-gradient(circle at 35% 30%, #ffca3a 0%, #ff924c 50%, #ff595e 100%);
+    box-shadow: 0 10px 0 #c8443f, 0 18px 30px rgba(0,0,0,.25);
+    display: flex; align-items: center; justify-content: center;
+    -webkit-tap-highlight-color: transparent;
+    animation: startPulse 1.6s ease-in-out infinite;
+    transition: opacity .3s ease, transform .3s ease;
+  }
+  #startBtn svg { width: 45%; height: 45%; margin-left: 12%; }
+  #startBtn.hiding { opacity: 0; transform: scale(1.3); pointer-events: none; }
+  @keyframes startPulse {
+    0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); }
+  }
 </style>
 </head>
 <body>
@@ -94,6 +113,9 @@
   <use href="#handShapes" fill="#fff"/>
   <path d="M60 60 v14 M76 64 v14" stroke="#d0d0dc" stroke-width="3" stroke-linecap="round" fill="none"/>
 </svg>
+<button id="startBtn" type="button" aria-label="Spustit hru">
+  <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M10 0 L100 50 L10 100 Z" fill="#fff"/></svg>
+</button>
 
 <script>
 (function () {
@@ -266,40 +288,26 @@
 
   /* ---------- Zvuk (Web Audio API) ---------- */
   var actx = null;
+  // AudioContext se vytvoří jen jednou; před každým zvukem se probudí, pokud je suspended
   function audio() {
     if (!actx) {
       var C = window.AudioContext || window.webkitAudioContext;
       if (!C) return null;
       actx = new C();
-      // tichý buffer pro odemčení zvuku na iOS
-      var b = actx.createBuffer(1, 1, 22050), src = actx.createBufferSource();
-      src.buffer = b; src.connect(actx.destination); src.start(0);
     }
     if (actx.state === 'suspended') actx.resume();
     return actx;
   }
-  // Odemčení zvuku při prvním dotyku (iOS PWA z plochy vyžaduje gesto uživatele)
+  // Odemčení na iOS: volá se pouze z klepnutí na startovací tlačítko
   function unlockAudio() {
     var a = audio();
     if (!a) return;
-    a.resume();
     var b = a.createBuffer(1, 1, 22050), src = a.createBufferSource();
     src.buffer = b; src.connect(a.destination); src.start(0);
   }
-  function onFirstTouch() {
-    unlockAudio();
-    if (actx && actx.state === 'running') {
-      document.removeEventListener('touchstart', onFirstTouch, { capture: true });
-      document.removeEventListener('pointerdown', onFirstTouch, { capture: true });
-    }
-  }
-  document.addEventListener('touchstart', onFirstTouch, { capture: true });
-  document.addEventListener('pointerdown', onFirstTouch, { capture: true });
   // Po probuzení iPadu / návratu do popředí znovu probudit AudioContext
   document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState === 'visible' && actx && actx.state !== 'running') {
-      actx.resume();
-    }
+    if (document.visibilityState === 'visible' && actx && actx.state === 'suspended') actx.resume();
   });
   function tone(freq, start, dur, vol, type) {
     var a = actx; if (!a) return;
@@ -626,7 +634,27 @@
   }
 
   clouds();
-  newRound();
+
+  /* ---------- Start: klepnutí odemkne zvuk a spustí hru ---------- */
+  var startBtn = document.getElementById('startBtn');
+  var started = false;
+  function startGame(e) {
+    if (started) return;
+    started = true;
+    if (e && e.type === 'touchend') e.preventDefault(); // zabrání emulovanému kliku
+    startBtn.classList.add('hiding');
+    unlockAudio();
+    var a = audio();
+    if (a) {
+      var t = a.currentTime + 0.05;
+      tone(783.99, t, 0.25, 0.15, 'triangle');
+      tone(1046.5, t + 0.14, 0.4, 0.15, 'triangle');
+    }
+    setTimeout(function () { startBtn.remove(); }, 350);
+    newRound();
+  }
+  startBtn.addEventListener('touchend', startGame, { passive: false });
+  startBtn.addEventListener('click', startGame);
 
   /* ---------- PWA ---------- */
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
