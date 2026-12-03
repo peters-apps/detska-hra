@@ -7,14 +7,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Tvary">
-<meta name="theme-color" content="#8ed1fc">
+<meta name="theme-color" content="#a9e1ff">
 <title>Tvary</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <style>
-  /* Pozadí na html i body s pevnými rozměry: iPadOS Safari jinak ořezává
-     body s gradientem kvůli lištám a jednotkám 100vh. */
+  /* Plochá plocha: jednotná základní barva, bez přechodů a stínů.
+     Pevné rozměry na html i body kvůli iPadOS Safari (lišty, jednotky 100vh). */
   html, body {
     margin: 0; padding: 0; width: 100%; height: 100%;
     overflow: hidden; position: fixed; inset: 0;
@@ -24,13 +24,8 @@
     -webkit-touch-callout: none;
     -webkit-tap-highlight-color: transparent;
   }
-  html {
+  html, body {
     background-color: #a9e1ff;
-    background-image: linear-gradient(180deg, #5fbdf7 0%, #a9e1ff 60%, #d8f4ff 100%);
-  }
-  body {
-    background-color: #a9e1ff;
-    background-image: linear-gradient(180deg, #5fbdf7 0%, #a9e1ff 60%, #d8f4ff 100%);
     font-family: sans-serif;
   }
   #stage { position: absolute; inset: 0; touch-action: none; }
@@ -58,22 +53,22 @@
   .cloud svg { width: 100%; height: 100%; display: block; }
   @keyframes drift { from { transform: translateX(-30vw); } to { transform: translateX(130vw); } }
 
-  .slot, .piece, .ghost {
+  .slot, .piece, .ghost, .dancer {
     position: absolute; left: 0; top: 0;
     will-change: transform;
   }
-  .slot svg, .piece svg, .ghost svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .slot svg, .piece svg, .ghost svg, .dancer svg { width: 100%; height: 100%; display: block; overflow: visible; }
   .slot { pointer-events: none; }
   .slot.pop svg { animation: slotPop .5s ease-out; }
   @keyframes slotPop { 0% { transform: scale(1); } 40% { transform: scale(1.18); } 100% { transform: scale(1); } }
 
   .piece { cursor: grab; z-index: 5; }
-  .piece .inner { width: 100%; height: 100%; transition: transform .15s ease-out; filter: drop-shadow(0 6px 4px rgba(0,0,0,.18)); }
-  /* uchopení: tvar o 15 % větší a větší stín, jako když ho dítě zvedne */
+  .piece .inner { width: 100%; height: 100%; transition: transform .15s ease-out; }
+  /* uchopení: tvar o 15 % větší */
   .piece.dragging { z-index: 20; cursor: grabbing; }
-  .piece.dragging .inner { transform: scale(1.15); filter: drop-shadow(0 22px 14px rgba(0,0,0,.3)); }
+  .piece.dragging .inner { transform: scale(1.15); }
   .piece.placed { z-index: 2; pointer-events: none; }
-  .piece.placed .inner { filter: none; animation: hop .75s ease-out; }
+  .piece.placed .inner { animation: hop .75s ease-out; }
   /* radostné poskočení po správném zapadnutí */
   @keyframes hop {
     0%   { transform: scale(1.15) translateY(0); }
@@ -87,7 +82,7 @@
     0% { transform: scale(1.12); } 30% { transform: scale(.92); }
     60% { transform: scale(1.06) rotate(-4deg); } 80% { transform: scale(.98) rotate(3deg); } 100% { transform: scale(1); }
   }
-  .appear .inner, .slot.appear svg { animation: appear .55s cubic-bezier(.3,1.6,.5,1) both; }
+  .appear .inner { animation: appear .55s cubic-bezier(.3,1.6,.5,1) both; }
   @keyframes appear { from { transform: scale(0); } to { transform: scale(1); } }
   .vanish .inner, .slot.vanish svg { animation: vanish .4s ease-in both; }
   @keyframes vanish { from { transform: scale(1); opacity: 1; } to { transform: scale(0); opacity: 0; } }
@@ -95,9 +90,31 @@
   .ghost { z-index: 30; pointer-events: none; opacity: 0; }
   #hand {
     position: absolute; left: 0; top: 0; z-index: 40; pointer-events: none; opacity: 0;
-    filter: drop-shadow(0 6px 6px rgba(0,0,0,.3));
   }
   #confetti { position: absolute; inset: 0; pointer-events: none; z-index: 50; }
+
+  /* finále: tančící tvary s ručičkami a nožičkami */
+  .dancer { z-index: 10; pointer-events: none; }
+  .dance { width: 100%; height: 100%; animation: bounce .45s ease-in-out infinite alternate; animation-delay: var(--d, 0s); }
+  @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-10%); } }
+  .d-arm, .d-leg { animation-duration: .45s; animation-timing-function: ease-in-out; animation-iteration-count: infinite; animation-direction: alternate; animation-delay: var(--d, 0s); }
+  .d-arm-l { animation-name: armL; }
+  .d-arm-r { animation-name: armR; }
+  .d-leg-l { animation-name: legL; }
+  .d-leg-r { animation-name: legR; }
+  @keyframes armL { from { transform: rotate(-40deg); } to { transform: rotate(30deg); } }
+  @keyframes armR { from { transform: rotate(40deg); } to { transform: rotate(-30deg); } }
+  @keyframes legL { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+  @keyframes legR { from { transform: rotate(14deg); } to { transform: rotate(-14deg); } }
+
+  #bravo {
+    position: absolute; left: 0; right: 0; top: 6%; z-index: 60; pointer-events: none;
+    text-align: center; font-weight: 900; line-height: 1;
+    font-size: min(13vmin, 120px); color: #ff595e;
+    animation: bravoPop .6s ease-out, bravoBeat .9s ease-in-out .6s infinite alternate;
+  }
+  @keyframes bravoPop { 0% { transform: scale(0); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+  @keyframes bravoBeat { from { transform: scale(1); } to { transform: scale(1.06); } }
 
   /* startovací tlačítko (odemyká zvuk na iOS) */
   #startBtn {
@@ -105,8 +122,7 @@
     width: min(40vmin, 220px); height: min(40vmin, 220px);
     margin: calc(min(40vmin, 220px) / -2) 0 0 calc(min(40vmin, 220px) / -2);
     border: none; border-radius: 50%; padding: 0; cursor: pointer;
-    background: radial-gradient(circle at 35% 30%, #ffca3a 0%, #ff924c 50%, #ff595e 100%);
-    box-shadow: 0 10px 0 #c8443f, 0 18px 30px rgba(0,0,0,.25);
+    background-color: #ff924c;
     display: flex; align-items: center; justify-content: center;
     -webkit-tap-highlight-color: transparent;
     animation: startPulse 1.6s ease-in-out infinite;
@@ -128,13 +144,6 @@
   <g fill="#ffffff"><circle cx="690" cy="785" r="6"/><circle cx="700" cy="778" r="6"/><circle cx="698" cy="792" r="6"/></g>
 </svg>
 <svg id="sun" viewBox="0 0 200 200" aria-hidden="true">
-  <defs>
-    <radialGradient id="sunG" cx="40%" cy="35%" r="70%">
-      <stop offset="0" stop-color="#fff6a8"/>
-      <stop offset=".5" stop-color="#ffd34d"/>
-      <stop offset="1" stop-color="#ffab2e"/>
-    </radialGradient>
-  </defs>
   <g class="rays" fill="#ffd34d">
     <rect x="93" y="2" width="14" height="30" rx="7"/>
     <rect x="93" y="2" width="14" height="30" rx="7" transform="rotate(30 100 100)"/>
@@ -149,7 +158,7 @@
     <rect x="93" y="2" width="14" height="30" rx="7" transform="rotate(300 100 100)"/>
     <rect x="93" y="2" width="14" height="30" rx="7" transform="rotate(330 100 100)"/>
   </g>
-  <circle cx="100" cy="100" r="54" fill="url(#sunG)" stroke="#ffb020" stroke-width="3"/>
+  <circle cx="100" cy="100" r="54" fill="#ffd34d"/>
   <g class="blink">
     <circle cx="82" cy="94" r="6" fill="#5a3a00"/>
     <circle cx="118" cy="94" r="6" fill="#5a3a00"/>
@@ -190,26 +199,34 @@
   document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
   /* ---------- Data ---------- */
-  var SHAPES = ['circle', 'square', 'triangle'];
+  var SHAPES = ['circle', 'square', 'triangle', 'star', 'heart', 'rectangle'];
   var PALETTE = ['#ff595e', '#ff924c', '#ffca3a', '#8ac926', '#1982c4', '#6a4c93',
                  '#f15bb5', '#00bbf9', '#00c49a'];
   // veselé akordy pro každý tvar (Hz)
   var CHORDS = {
-    circle:   [523.25, 659.25, 783.99, 1046.5],   // C dur
-    square:   [587.33, 739.99, 880.00, 1174.66],  // D dur
-    triangle: [659.25, 830.61, 987.77, 1318.51]   // E dur
+    circle:    [523.25, 659.25, 783.99, 1046.5],   // C dur
+    square:    [587.33, 739.99, 880.00, 1174.66],  // D dur
+    triangle:  [659.25, 830.61, 987.77, 1318.51],  // E dur
+    star:      [698.46, 880.00, 1046.5, 1396.91],  // F dur
+    heart:     [783.99, 987.77, 1174.66, 1567.98], // G dur
+    rectangle: [880.00, 1108.73, 1318.51, 1760.0]  // A dur
   };
+  // místo, kde končí tělo tvaru (v souřadnicích 0–100), odtud vycházejí nožičky
+  var BOTTOM = { circle: 94, square: 93, triangle: 87, star: 96, heart: 90, rectangle: 76 };
+  var TOTAL_ROUNDS = 12;
 
   var stage = document.getElementById('stage');
   var hand = document.getElementById('hand');
   var canvas = document.getElementById('confetti');
   var ctx2d = canvas.getContext('2d');
 
-  var S = 150;              // velikost tvaru (px)
+  var S = 150;              // velikost přetahovaného tvaru (px)
   var W = 0, H = 0;
-  var slots = [], pieces = [];
+  var slots = [], pieces = [], dancers = [];
   var placedCount = 0;
   var roundActive = false;
+  var round = 1;            // číslo aktuálního kola (1–12)
+  var colorOf = {};
   var lastColors = [];
   var lastOrder = '';
 
@@ -229,13 +246,29 @@
     else { r += (255 - r) * f; g += (255 - g) * f; b += (255 - b) * f; }
     return 'rgb(' + Math.round(r) + ',' + Math.round(g) + ',' + Math.round(b) + ')';
   }
+  // počet drop zón (siluet) podle kola: 1–3 → 3, 4–6 → 5, 7–9 → 7, 10–12 → 9
+  function slotCount(r) {
+    return r <= 3 ? 3 : r <= 6 ? 5 : r <= 9 ? 7 : 9;
+  }
   function shapeMarkup(shape, attrs) {
     if (shape === 'circle') return '<circle cx="50" cy="50" r="44" ' + attrs + '/>';
     if (shape === 'square') return '<rect x="7" y="7" width="86" height="86" rx="16" ' + attrs + '/>';
+    if (shape === 'rectangle') return '<rect x="4" y="24" width="92" height="52" rx="12" ' + attrs + '/>';
+    if (shape === 'heart') {
+      return '<path d="M50 90 C 22 70, 4 52, 4 32 C 4 15, 17 5, 31 5 C 40 5, 47 10, 50 18 ' +
+             'C 53 10, 60 5, 69 5 C 83 5, 96 15, 96 32 C 96 52, 78 70, 50 90 Z" ' + attrs + '/>';
+    }
+    if (shape === 'star') {
+      var pts = [];
+      for (var k = 0; k < 10; k++) {
+        var r = k % 2 ? 20 : 46, a = k * Math.PI / 5 - Math.PI / 2;
+        pts.push((50 + Math.cos(a) * r).toFixed(1) + ',' + (50 + Math.sin(a) * r).toFixed(1));
+      }
+      return '<polygon points="' + pts.join(' ') + '" stroke-linejoin="round" ' + attrs + '/>';
+    }
+    // triangle
     return '<polygon points="50,9 93,87 7,87" stroke-linejoin="round" ' + attrs + '/>';
   }
-  // jedinečná ID pro SVG gradienty a filtry (více tvarů na stránce)
-  var uid = 0;
   function faceMarkup(shape) {
     var cy = shape === 'triangle' ? 62 : 48;
     // oči mrkají; každý tvar má jiný posun, aby nemrkaly všechny najednou
@@ -251,48 +284,62 @@
       '<circle cx="70" cy="' + (cy + 9) + '" r="5" fill="#ff8fab" opacity=".55"/>' +
       '<path d="M42 ' + (cy + 9) + ' Q50 ' + (cy + 17) + ' 58 ' + (cy + 9) + '" stroke="#2b2b3a" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
   }
-  // tvar s 3D stínem, tlustým bílým obrysem, gradientem a odleskem
+  // přetahovaný tvar: plochá základní barva, bez stínů a odlesků
   function pieceSVG(shape, color) {
-    var n = ++uid;
-    var hl = shape === 'triangle'
-      ? '<ellipse cx="44" cy="36" rx="6" ry="10" fill="#fff" opacity=".45" transform="rotate(28 44 36)"/>'
-      : '<ellipse cx="28" cy="26" rx="12" ry="7" fill="#fff" opacity=".45" transform="rotate(-35 28 26)"/>';
     return '<svg viewBox="0 0 100 100">' +
-      '<defs><radialGradient id="pg' + n + '" cx="35%" cy="28%" r="75%">' +
-        '<stop offset="0" stop-color="' + shade(color, 0.45) + '"/>' +
-        '<stop offset="0.5" stop-color="' + color + '"/>' +
-        '<stop offset="1" stop-color="' + shade(color, -0.3) + '"/>' +
-      '</radialGradient></defs>' +
-      // 1) tlustý bílý obrys
-      shapeMarkup(shape, 'fill="#fff" stroke="#fff" stroke-width="12"') +
-      // 2) tmavší spodní hrana = tloušťka tvaru (3D)
-      shapeMarkup(shape, 'fill="' + shade(color, -0.45) + '" stroke="' + shade(color, -0.45) +
-        '" stroke-width="3" transform="translate(0 6)"') +
-      // 3) hlavní plocha s gradientem
-      shapeMarkup(shape, 'fill="url(#pg' + n + ')" stroke="' + shade(color, -0.25) + '" stroke-width="3"') +
-      hl + faceMarkup(shape) + '</svg>';
+      shapeMarkup(shape, 'fill="' + color + '"') +
+      faceMarkup(shape) + '</svg>';
   }
-  // zapuštěná jamka s jemným vnitřním stínem
+  // drop zóna: plochá světlá silueta s přerušovaným obrysem
   function slotSVG(shape, color) {
-    var n = ++uid;
     return '<svg viewBox="0 0 100 100">' +
-      '<defs><filter id="sf' + n + '" x="-10%" y="-10%" width="120%" height="120%">' +
-        '<feGaussianBlur in="SourceAlpha" stdDeviation="3.5" result="blur"/>' +
-        '<feOffset in="blur" dx="0" dy="5" result="off"/>' +
-        '<feComposite in="SourceAlpha" in2="off" operator="arithmetic" k2="-1" k3="1" result="inner"/>' +
-        '<feFlood flood-color="#1a1030" flood-opacity="0.5"/>' +
-        '<feComposite in2="inner" operator="in" result="shadow"/>' +
-        '<feComposite in="shadow" in2="SourceGraphic" operator="over"/>' +
-      '</filter></defs>' +
-      shapeMarkup(shape, 'fill="' + shade(color, 0.5) + '" stroke="' + shade(color, -0.1) +
-        '" stroke-width="4" stroke-dasharray="9 7" stroke-linecap="round" filter="url(#sf' + n + ')"') +
+      shapeMarkup(shape, 'fill="' + shade(color, 0.6) + '" stroke="' + color +
+        '" stroke-width="5" stroke-dasharray="9 7" stroke-linecap="round"') +
       '</svg>';
   }
-  function setPos(el, x, y) {
-    el.style.transform = 'translate(' + (x - S / 2) + 'px,' + (y - S / 2) + 'px)';
+  // tančící tvar pro finále: tvar + ručičky a nožičky (čáry, které se kmitají)
+  function dancerSVG(shape, color) {
+    var b = BOTTOM[shape];
+    var limb = 'stroke="#2b2b3a" stroke-width="6" stroke-linecap="round" fill="none"';
+    return '<svg viewBox="0 0 100 150" aria-hidden="true">' +
+      '<g class="d-arm d-arm-l" style="transform-origin:12px 56px"><path d="M12 56 L-6 88" ' + limb + '/></g>' +
+      '<g class="d-arm d-arm-r" style="transform-origin:88px 56px"><path d="M88 56 L106 88" ' + limb + '/></g>' +
+      '<g class="d-leg d-leg-l" style="transform-origin:40px ' + (b - 4) + 'px"><path d="M40 ' + (b - 4) + ' L30 142" ' + limb + '/></g>' +
+      '<g class="d-leg d-leg-r" style="transform-origin:60px ' + (b - 4) + 'px"><path d="M60 ' + (b - 4) + ' L70 142" ' + limb + '/></g>' +
+      '<g>' + shapeMarkup(shape, 'fill="' + color + '"') + faceMarkup(shape) + '</g>' +
+      '</svg>';
+  }
+  function setPos(el, x, y, size) {
+    var z = size || S;
+    el.style.transform = 'translate(' + (x - z / 2) + 'px,' + (y - z / 2) + 'px)';
   }
 
   /* ---------- Rozvržení ---------- */
+  // Rozmístění drop zón: 3 v jedné řadě; 5, 7, 9 ve dvou řadách (3+2, 4+3, 5+4)
+  function slotLayout(n) {
+    var rows = n <= 3 ? [n] : n <= 5 ? [3, n - 3] : n <= 7 ? [4, n - 4] : [5, n - 5];
+    var maxCols = Math.max.apply(null, rows);
+    var size = rows.length === 1 ? S : Math.min(S, H * 0.165, W / (maxCols * 1.2));
+    var ys = rows.length === 1 ? [H * 0.29] : [H * 0.2, H * 0.4];
+    var out = [];
+    rows.forEach(function (cnt, r) {
+      for (var c = 0; c < cnt; c++) {
+        var fx = cnt === 1 ? 0.5 : 0.2 + 0.6 * c / (cnt - 1);
+        out.push({ x: W * fx, y: ys[r], size: size });
+      }
+    });
+    return out;
+  }
+  function placeDancers() {
+    if (!dancers.length) return;
+    var D = Math.min(S * 1.1, W / 6.8, H * 0.3);
+    dancers.forEach(function (d, i) {
+      var x = W * (i + 0.5) / dancers.length, y = H * 0.5;
+      d.style.width = D + 'px';
+      d.style.height = (D * 1.5) + 'px';
+      d.style.transform = 'translate(' + (x - D / 2) + 'px,' + (y - D * 0.75) + 'px)';
+    });
+  }
   function layout() {
     W = window.innerWidth; H = window.innerHeight;
     S = Math.floor(Math.min(W / 4.3, H / 3.6, 260));
@@ -304,11 +351,12 @@
     hand.style.height = (S * 0.62 * 1.3) + 'px';
 
     var cols = [W * 0.2, W * 0.5, W * 0.8];
-    var topY = H * 0.29, botY = H * 0.76;
+    var botY = H * 0.76;
+    var sl = slotLayout(slots.length);
     slots.forEach(function (s, i) {
-      s.x = cols[i]; s.y = topY;
-      s.el.style.width = s.el.style.height = S + 'px';
-      setPos(s.el, s.x, s.y);
+      s.x = sl[i].x; s.y = sl[i].y; s.size = sl[i].size;
+      s.el.style.width = s.el.style.height = s.size + 'px';
+      setPos(s.el, s.x, s.y, s.size);
     });
     pieces.forEach(function (p, i) {
       p.homeX = cols[i]; p.homeY = botY;
@@ -317,15 +365,16 @@
       else if (!p.dragging) { p.x = p.homeX; p.y = p.homeY; }
       setPos(p.el, p.x, p.y);
     });
+    placeDancers();
   }
 
   /* ---------- Nové kolo ---------- */
   function pickColors() {
     var colors;
     for (var tries = 0; tries < 20; tries++) {
-      colors = shuffle(PALETTE).slice(0, 3);
+      colors = shuffle(PALETTE).slice(0, SHAPES.length);
       var overlap = colors.filter(function (c) { return lastColors.indexOf(c) >= 0; }).length;
-      if (overlap <= 1) break;
+      if (overlap <= 3) break;
     }
     lastColors = colors;
     return colors;
@@ -336,29 +385,37 @@
     slots = []; pieces = []; placedCount = 0;
 
     var colors = pickColors();
-    var slotOrder, pieceOrder;
-    do {
-      slotOrder = shuffle(SHAPES);
-      pieceOrder = shuffle(SHAPES);
-    } while (slotOrder.join() === pieceOrder.join() || slotOrder.join() + pieceOrder.join() === lastOrder);
-    lastOrder = slotOrder.join() + pieceOrder.join();
-
-    var colorOf = {};
+    colorOf = {};
     SHAPES.forEach(function (sh, i) { colorOf[sh] = colors[i]; });
 
-    slotOrder.forEach(function (shape, i) {
+    // 3 tvary k přetažení (vždy jiná sada než v minulém kole)
+    var picks, key;
+    do {
+      picks = shuffle(SHAPES).slice(0, 3);
+      key = picks.slice().sort().join();
+    } while (key === lastOrder);
+    lastOrder = key;
+
+    // drop zóny: 3 správné siluety + rozptylující siluety z ostatních tvarů
+    var others = SHAPES.filter(function (sh) { return picks.indexOf(sh) < 0; });
+    var slotShapes = picks.slice();
+    var extra = slotCount(round) - 3;
+    var pool = shuffle(others);
+    for (var i = 0; i < extra; i++) slotShapes.push(pool[i % pool.length]);
+    slotShapes = shuffle(slotShapes);
+
+    // všechny drop zóny se vytvoří a vykreslí najednou, bez zpoždění
+    slotShapes.forEach(function (shape) {
       var el = document.createElement('div');
-      el.className = 'slot appear';
+      el.className = 'slot';
       el.innerHTML = slotSVG(shape, colorOf[shape]);
-      el.firstChild.style.animationDelay = (i * 0.08) + 's';
       stage.appendChild(el);
-      slots.push({ el: el, shape: shape, x: 0, y: 0 });
+      slots.push({ el: el, shape: shape, x: 0, y: 0, size: S });
     });
-    pieceOrder.forEach(function (shape, i) {
+    picks.forEach(function (shape) {
       var el = document.createElement('div');
       el.className = 'piece appear';
       el.innerHTML = '<div class="inner">' + pieceSVG(shape, colorOf[shape]) + '</div>';
-      el.firstChild.style.animationDelay = (0.25 + i * 0.1) + 's';
       stage.appendChild(el);
       var p = {
         el: el, shape: shape, color: colorOf[shape], placed: false, dragging: false,
@@ -566,7 +623,9 @@
     p.el.classList.remove('dragging');
     var s = p.slot;
     var d = Math.hypot(p.x - s.x, p.y - s.y);
-    if (!cancelled && d < S * 0.6) {
+    // dosah zapadnutí: podle velikosti jamky (menší jamky v kole s více řadami)
+    var reach = (s.size + S) * 0.3;
+    if (!cancelled && d < reach) {
       // magnetické zapadnutí
       p.placed = true;
       p.x = s.x; p.y = s.y;
@@ -658,7 +717,7 @@
   });
   window.addEventListener('blur', function () { if (drag) endDrag(true); });
 
-  /* ---------- Konec kola ---------- */
+  /* ---------- Konec kola a finále ---------- */
   function finishRound() {
     roundActive = false;
     stopHint();
@@ -675,14 +734,54 @@
         }, i * 150);
       });
     }, 450);
-    // po fanfáře 2 s pauza a nové kolo
+    // po fanfáře 2 s pauza, pak zmizení a další kolo (nebo finále po 12. kole)
     setTimeout(function () {
       stage.querySelectorAll('.slot, .piece').forEach(function (n) {
         n.firstChild.style.animation = '';
         n.classList.add('vanish');
       });
-      setTimeout(newRound, 420);
+      setTimeout(function () {
+        if (round >= TOTAL_ROUNDS) { finale(); return; }
+        round++;
+        newRound();
+      }, 420);
     }, 450 + 2000);
+  }
+
+  function finale() {
+    stage.querySelectorAll('.slot, .piece').forEach(function (n) { n.remove(); });
+    slots = []; pieces = []; dancers = [];
+
+    var bravo = document.createElement('div');
+    bravo.id = 'bravo';
+    bravo.textContent = 'Bravo!';
+    document.body.appendChild(bravo);
+
+    var fc = shuffle(PALETTE).slice(0, SHAPES.length);
+    SHAPES.forEach(function (sh, i) {
+      var d = document.createElement('div');
+      d.className = 'dancer';
+      d.style.setProperty('--d', (-i * 0.12).toFixed(2) + 's');
+      d.innerHTML = '<div class="dance">' + dancerSVG(sh, fc[i]) + '</div>';
+      stage.appendChild(d);
+      dancers.push(d);
+    });
+    placeDancers();
+
+    playFanfare();
+    var n = 0;
+    var iv = setInterval(function () {
+      burst(Math.random() * W, Math.random() * H * 0.6, 40, FESTIVE, 13);
+      if (++n >= 14) clearInterval(iv);
+    }, 450);
+
+    setTimeout(function () {
+      dancers.forEach(function (d) { d.remove(); });
+      dancers = [];
+      bravo.remove();
+      round = 1;
+      newRound();
+    }, 9000);
   }
 
   /* ---------- Nápověda: bílá ručička po 5 s nečinnosti ---------- */
@@ -798,6 +897,7 @@
       tone(1046.5, t + 0.14, 0.4, 0.15, 'triangle');
     }
     setTimeout(function () { startBtn.remove(); }, 350);
+    round = 1;
     newRound();
   }
   startBtn.addEventListener('touchend', startGame, { passive: false });

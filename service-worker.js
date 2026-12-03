@@ -1,5 +1,5 @@
 // Jednoduchý offline cache pro hru „Tvary“
-const CACHE_NAME = 'tvary-v5';
+const CACHE_NAME = 'tvary-v6';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
