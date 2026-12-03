@@ -1,6 +1,9 @@
-// Jednoduchý offline cache pro hru „Tvary“
-const CACHE_NAME = 'tvary-v7';
-const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+// Jednoduchý offline cache pro balíček miniher „Tvary“
+const CACHE_NAME = 'tvary-v8';
+const ASSETS = [
+  './', './index.html', './manifest.json', './icon-192.png', './icon-512.png',
+  './js/core.js', './games/shapes.js', './games/colors.js'
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
