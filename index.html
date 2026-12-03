@@ -359,11 +359,13 @@
       setPos(s.el, s.x, s.y, s.size);
     });
     pieces.forEach(function (p, i) {
+      // přetahovaný tvar má přesně stejnou velikost jako jeho drop zóna nahoře
+      p.size = p.slot.size;
       p.homeX = cols[i]; p.homeY = botY;
-      p.el.style.width = p.el.style.height = S + 'px';
+      p.el.style.width = p.el.style.height = p.size + 'px';
       if (p.placed) { p.x = p.slot.x; p.y = p.slot.y; }
       else if (!p.dragging) { p.x = p.homeX; p.y = p.homeY; }
-      setPos(p.el, p.x, p.y);
+      setPos(p.el, p.x, p.y, p.size);
     });
     placeDancers();
   }
@@ -611,9 +613,9 @@
   }
   function moveDrag(x, y) {
     var p = drag.piece;
-    p.x = Math.max(S * 0.3, Math.min(W - S * 0.3, x - drag.offX));
-    p.y = Math.max(S * 0.3, Math.min(H - S * 0.3, y - drag.offY));
-    setPos(p.el, p.x, p.y);
+    p.x = Math.max(p.size * 0.3, Math.min(W - p.size * 0.3, x - drag.offX));
+    p.y = Math.max(p.size * 0.3, Math.min(H - p.size * 0.3, y - drag.offY));
+    setPos(p.el, p.x, p.y, p.size);
     poke();
   }
   function endDrag(cancelled) {
@@ -624,14 +626,14 @@
     var s = p.slot;
     var d = Math.hypot(p.x - s.x, p.y - s.y);
     // dosah zapadnutí: podle velikosti jamky (menší jamky v kole s více řadami)
-    var reach = (s.size + S) * 0.3;
+    var reach = (s.size + p.size) * 0.3;
     if (!cancelled && d < reach) {
       // magnetické zapadnutí
       p.placed = true;
       p.x = s.x; p.y = s.y;
       p.el.style.transition = 'transform .18s cubic-bezier(.2,.9,.3,1.2)';
       p.el.classList.add('placed');
-      setPos(p.el, p.x, p.y);
+      setPos(p.el, p.x, p.y, p.size);
       s.el.classList.add('pop');
       playHappy(p.shape);
       burst(s.x, s.y, 45, [p.color, shade(p.color, 0.4), '#ffffff', '#ffca3a'], 9);
@@ -642,7 +644,7 @@
       // plynulý návrat domů
       p.x = p.homeX; p.y = p.homeY;
       p.el.style.transition = 'transform .5s cubic-bezier(.34,1.4,.5,1)';
-      setPos(p.el, p.x, p.y);
+      setPos(p.el, p.x, p.y, p.size);
     }
     poke();
   }
@@ -806,7 +808,7 @@
 
     ghost = document.createElement('div');
     ghost.className = 'ghost';
-    ghost.style.width = ghost.style.height = S + 'px';
+    ghost.style.width = ghost.style.height = p.size + 'px';
     ghost.innerHTML = pieceSVG(p.shape, p.color);
     stage.appendChild(ghost);
 
@@ -818,7 +820,7 @@
       return 'translate(' + (x - tipX + off) + 'px,' + (y - tipY + off) + 'px) scale(' + sc + ')';
     }
     function gp(x, y, sc) {
-      return 'translate(' + (x - S / 2) + 'px,' + (y - S / 2) + 'px) scale(' + sc + ')';
+      return 'translate(' + (x - p.size / 2) + 'px,' + (y - p.size / 2) + 'px) scale(' + sc + ')';
     }
     hand.style.transformOrigin = tipX + 'px ' + tipY + 'px';
     var dur = 2800;
